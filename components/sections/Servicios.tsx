@@ -156,6 +156,13 @@ export function Servicios() {
                           </li>
                         ))}
                       </ul>
+
+                      {/* Niveles del servicio. Texto secundario, sin
+                          resalte de color: el único resalte de la sección
+                          ya lo usa "inteligencia artificial" en el 02. */}
+                      <p className="mt-3 max-w-[54ch] text-small text-yi-gris/85 dark:text-yi-oscuro-secundario">
+                        {servicio.niveles}
+                      </p>
                     </RevelarAlScroll>
                   </div>
 

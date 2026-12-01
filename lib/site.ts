@@ -108,6 +108,12 @@ type Site = {
        * bandera: si deja de ir al final, deja de ser el cierre.
        */
       readonly entregables: readonly string[];
+      /**
+       * Una sola frase: que el visitante sepa que el servicio existe en tres
+       * niveles y a grandes rasgos qué cambia entre ellos. Nunca cifras —los
+       * precios no se publican en la landing— y nunca plazos en semanas.
+       */
+      readonly niveles: string;
     }[];
   };
   readonly proceso: {
@@ -404,6 +410,8 @@ export const site = {
    *
    * REGLA DE CONTENIDO: cada línea es un compromiso comercial. No se agregan
    * servicios, entregables, tecnologías, plazos ni precios que no estén aquí.
+   * `niveles` tampoco lleva cifras: nombra los tres paquetes y qué cambia
+   * entre ellos en términos generales, nunca un precio ni un plazo exacto.
    *
    * Y una regla más, que es la que se rompe sola: este copy describe QUÉ se
    * construye, nunca cuántas veces se ha construido. Nada de "con experiencia
@@ -432,6 +440,8 @@ export const site = {
           "Capacitación a tu equipo",
           "Y más, según tu operación",
         ],
+        niveles:
+          "Disponible en Básico, Profesional y Premium — de un solo módulo a varios conectados, hasta un sistema a la medida con varias sucursales.",
       },
       {
         n: "02",
@@ -444,6 +454,8 @@ export const site = {
           "Monitoreo de fallas",
           "Y más, según tu operación",
         ],
+        niveles:
+          "Disponible en Básico, Profesional y Premium — de un flujo simple a varios con IA, hasta un proceso completo de punta a punta.",
       },
       {
         n: "03",
@@ -458,6 +470,8 @@ export const site = {
           "Despliegue y dominio",
           "Y más, según tu operación",
         ],
+        niveles:
+          "Disponible en Básico, Profesional y Premium — de una landing compacta a un sitio de varias páginas con diseño y animación a medida.",
       },
       {
         n: "04",
@@ -470,6 +484,8 @@ export const site = {
           "Manejo de errores para que nada se pierda en silencio",
           "Y más, según tu operación",
         ],
+        niveles:
+          "Disponible en Básico, Profesional y Premium — según qué tan documentada esté la API y qué tan a fondo necesites sincronizar tus sistemas.",
       },
       {
         n: "05",
@@ -483,6 +499,8 @@ export const site = {
           "Conexión con tu sistema de inventario",
           "Y más, según tu operación",
         ],
+        niveles:
+          "Disponible en Básico, Profesional y Premium — de un catálogo sencillo a una tienda sin límite de productos y diseño premium.",
       },
     ],
   },
