@@ -1,58 +1,55 @@
-import MockupIlustrativo from "@/components/ui/MockupIlustrativo";
+"use client";
 
-/** Anchos distintos por tarjeta para que el catálogo no se lea como una rejilla muerta. */
-const PRODUCTOS = [
-  { titulo: "78%", precio: "46%" },
-  { titulo: "64%", precio: "54%" },
-  { titulo: "82%", precio: "40%" },
-] as const;
+import { useState } from "react";
+import s from "./Demo.module.css";
 
-/** Mockup 05 · Tiendas y ecommerce. */
-export function MockEcommerce() {
+const productos = [
+  { nombre: "Teclado K2", precio: 620, dibujo: "M2 6h20v12H2zM5 10h1m3 0h1m3 0h1m3 0h1M7 14h10" },
+  { nombre: "Mouse M3", precio: 380, dibujo: "M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0V9Zm7-3v4" },
+  { nombre: "Audífonos A1", precio: 890, dibujo: "M3 15v-4a9 9 0 0 1 18 0v4M3 12h5v9H5q-2 0-2-2zM21 12h-5v9h3q2 0 2-2z" },
+];
+const moneda = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+
+export default function MockEcommerce() {
+  const [carrito, actualizar] = useState([2, 0, 0]);
+  const [confirmado, confirmar] = useState(false);
+  const total = productos.reduce((suma, p, i) => suma + p.precio * carrito[i], 0);
+  const unidades = carrito.reduce((suma, n) => suma + n, 0);
+
+  function cambiar(indice: number, cambio: number) {
+    actualizar(carrito.map((n, i) => i === indice ? n + cambio : n));
+  }
+
   return (
-    <MockupIlustrativo titulo="Tienda · pedidos" estado={<span>3 hoy</span>}>
-      {/* Catálogo: imagen simulada con gradiente y dos barras de texto */}
-      <div className="grid grid-cols-3 gap-1.5">
-        {PRODUCTOS.map((p, i) => (
-          <div key={i} className="min-w-0 rounded-md bg-white/[0.04] p-1.5">
-            <span className="block h-9 rounded bg-gradient-to-br from-yi-verde/55 to-yi-azul/70" />
-            <span
-              className="mt-1.5 block h-1.5 rounded-full bg-white/25"
-              style={{ width: p.titulo }}
-            />
-            {/* La segunda barra, más corta y en verde: es el precio. */}
-            <span
-              className="mt-1 block h-1.5 rounded-full bg-yi-verde/70"
-              style={{ width: p.precio }}
-            />
-          </div>
+    <>
+      <ul className={s.productos}>
+        {productos.map(({ nombre, precio, dibujo }, i) => (
+          <li className={s.fila} key={nombre}>
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={dibujo} />
+            </svg>
+            <div><b>{nombre}</b><small>{moneda.format(precio)}</small></div>
+            <div className={s.contador}>
+              <button type="button" aria-label={`Quitar ${nombre}`} disabled={confirmado || !carrito[i]}
+                onClick={() => cambiar(i, -1)}>−</button>
+              <b>{carrito[i]}</b>
+              <button type="button" aria-label={`Agregar ${nombre}`} disabled={confirmado || carrito[i] >= 9}
+                onClick={() => cambiar(i, 1)}>+</button>
+            </div>
+          </li>
         ))}
+      </ul>
+      <div className={s.fila} role="status" aria-atomic="true">
+        {confirmado ? "✓ Pedido simulado" : unidades ? `${unidades} ${unidades === 1 ? "artículo" : "artículos"}` : "Carrito vacío"}
+        <b className={s.total}>{moneda.format(total)}</b>
       </div>
-
-      {/* Carrito. `flex-wrap`: a 288px el botón baja de línea en vez de apretar. */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-md bg-white/[0.05] px-2 py-2">
-        <span className="min-w-0 flex-1 break-words text-mock-sm text-white/75">
-          Carrito · 2 artículos
-        </span>
-        <span className="shrink-0 font-display text-mock-md font-bold tabular-nums text-white">
-          $1 240
-        </span>
-        <span className="shrink-0 rounded bg-yi-verde px-2.5 py-1 text-mock-xs font-semibold text-yi-carbon">
-          Pagar
-        </span>
-      </div>
-
-      {/* Esta línea es lo que lo separa de una tienda de plantilla. */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="min-w-0 flex-1 break-words text-mock-xs text-white/50">
-          Descuenta del inventario al confirmar
-        </span>
-        <span className="shrink-0 rounded-full border border-yi-verde/40 px-2 py-0.5 text-mock-xs text-yi-verde">
-          Sincronizado
-        </span>
-      </div>
-    </MockupIlustrativo>
+      <button type="button" className={s.accion} disabled={!unidades} onClick={() => {
+        if (confirmado) actualizar([0, 0, 0]);
+        confirmar(!confirmado);
+      }}>
+        {confirmado ? "Nuevo carrito" : "Simular compra"} <span aria-hidden="true">{confirmado ? "↻" : "→"}</span>
+      </button>
+    </>
   );
 }
-
-export default MockEcommerce;

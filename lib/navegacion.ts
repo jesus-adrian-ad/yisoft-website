@@ -18,16 +18,31 @@ type OpcionesIr = {
  * En ambos caminos el foco se mueve al destino para no romper el teclado.
  */
 export function irASeccion(href: string, { lenis, menosMovimiento }: OpcionesIr): void {
-  const destino = document.querySelector<HTMLElement>(href);
+  const destino = document.getElementById(href.slice(1));
   if (!destino) return;
 
-  if (lenis && !menosMovimiento) {
-    lenis.scrollTo(destino, { duration: 1.1 });
-  } else {
-    destino.scrollIntoView({ behavior: "auto", block: "start" });
+  const oldURL = location.href;
+  if (location.hash !== href) history.pushState(null, "", href);
+  // pushState no avisa a los selectores. También reabre un caso ya enlazado.
+  if (/^#(caso|problema|demo)-/.test(href)) {
+    window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: location.href }));
   }
 
-  history.pushState(null, "", href);
-  if (!destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
+  if (destino.tabIndex < 0 && !destino.hasAttribute("tabindex")) destino.tabIndex = -1;
   destino.focus({ preventScroll: true });
+
+  if (!lenis || menosMovimiento) {
+    destino.scrollIntoView({ behavior: menosMovimiento ? "instant" : "auto", block: "start" });
+    return;
+  }
+
+  // Medir una vez que se haya desplegado el contenido del destino.
+  requestAnimationFrame(() => {
+    if (location.hash !== href || !destino.isConnected) return;
+    const pantallas = Math.abs(destino.getBoundingClientRect().top) / window.innerHeight;
+    lenis.scrollTo(destino, {
+      duration: Math.min(0.95, 0.36 + 0.18 * pantallas),
+      easing: t => 1 - (1 - t) ** 3,
+    });
+  });
 }

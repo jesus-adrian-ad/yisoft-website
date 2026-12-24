@@ -1,303 +1,81 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { cn } from "@/lib/cn";
-import { usePrefiereMenosMovimiento } from "@/lib/hooks/useMediaQuery";
+import { useDeslizar } from "@/lib/hooks/useDeslizar";
 
-/* --------------------------------------------------------------------------
-   Datos ficticios. Viven aquí y no en lib/site.ts a propósito: no son copy
-   del sitio, son el relleno de una ilustración. La etiqueta "Ejemplo
-   ilustrativo" del panel lo declara en pantalla.
--------------------------------------------------------------------------- */
+import { useState } from "react";
+import styles from "./Hero.module.css";
 
-const PRODUCTOS = [
-  { nombre: "Teclado mecánico K2", cantidad: 48, estado: "sincronizado" },
-  { nombre: 'Monitor 27" IPS', cantidad: 6, estado: "bajo" },
-  { nombre: "Hub USB-C 7 en 1", cantidad: 130, estado: "sincronizado" },
-  { nombre: "Silla ergonómica", cantidad: 21, estado: "sincronizado" },
-] as const;
+const metricas = [
+  { nombre: "Ventas", detalle: "Ventas del día", valor: "$48,250", cambio: "+18.4%",
+    icono: "M3 4h2l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+    curva: "M0 125 C25 125 26 96 49 99 S80 120 106 90 S141 60 162 73 S194 94 221 61 S260 26 282 40 S315 66 341 39 S377 25 400 9",
+    aviso: "Venta registrada", texto: "Sucursal Centro · +$1,250" },
+  { nombre: "Inventario", detalle: "Unidades en stock", valor: "1,240", cambio: "−3.2%",
+    icono: "M12 2 2.5 7v10l9.5 5 9.5-5V7L12 2Zm0 20V12L2.5 7M12 12l9.5-5M7 4.6l9.5 5",
+    curva: "M0 30 L45 30 45 53 126 53 126 67 175 67 175 21 222 21 222 45 285 45 285 80 330 80 330 99 400 99",
+    aviso: "Inventario actualizado", texto: "Sucursal Centro · −1 unidad" },
+  { nombre: "Clientes", detalle: "Clientes activos", valor: "386", cambio: "+7.2%",
+    icono: "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3.5a4 4 0 0 1 0 7.5m1 3a5 5 0 0 1 5 5v2",
+    curva: "M0 123 Q40 110 80 115 T150 98 220 78 293 60 344 45 400 20",
+    aviso: "Cliente registrado", texto: "Sucursal Centro · +1 cliente" },
+];
 
-const VENTAS_INICIAL = 184;
-const STOCK_INICIAL = 1240;
-const CLIENTES = 92;
-
-/** Cada cuánto respira el panel. */
-const INTERVALO_MS = 2600;
-
-/** Separador de millares fino y sin salto de línea: "1 240". */
-function formatear(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-}
-
-/* --------------------------------------------------------------------------
-   Contador con transición suave
--------------------------------------------------------------------------- */
-
-type ContadorProps = {
-  valor: number;
-  /** Con movimiento reducido el número salta al valor final sin animar. */
-  animar: boolean;
-  className?: string;
-};
-
-/**
- * El valor se interpola en un MotionValue y se formatea en cada frame, así
- * que el número sube contando en vez de saltar. El valor inicial se renderiza
- * en el servidor: el panel nunca aparece vacío ni provoca layout shift.
- */
-function Contador({ valor, animar, className }: ContadorProps) {
-  const mv = useMotionValue(valor);
-  const texto = useTransform(mv, (v) => formatear(Math.round(v)));
-
-  useEffect(() => {
-    if (!animar) {
-      mv.set(valor);
-      return;
-    }
-    const control = animate(mv, valor, {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1],
-    });
-    return () => control.stop();
-  }, [valor, animar, mv]);
-
-  // `tabular-nums` fija el ancho de cada dígito: sin esto el número tiembla
-  // horizontalmente mientras cuenta.
+export default function HeroDashboard() {
+  const [indice, seleccionar] = useState(0);
+  const { gestos } = useDeslizar(indice, metricas.length, seleccionar);
+  const actual = metricas[indice];
   return (
-    <motion.span className={cn("tabular-nums", className)}>{texto}</motion.span>
-  );
-}
-
-/* --------------------------------------------------------------------------
-   Panel
--------------------------------------------------------------------------- */
-
-const CHIP = {
-  sincronizado:
-    "bg-yi-verde/15 text-yi-verde ring-1 ring-inset ring-yi-verde/25",
-  bajo: "bg-amber-400/15 text-amber-300 ring-1 ring-inset ring-amber-400/25",
-} as const;
-
-const ETIQUETA_CHIP = {
-  sincronizado: "Sincronizado",
-  bajo: "Stock bajo",
-} as const;
-
-/**
- * El panel entra como un todo y las filas heredan la etiqueta "visible" de
- * este padre: Motion propaga variantes por nombre a los hijos motion, así que
- * basta con declarar el estado aquí arriba una sola vez.
- */
-const panelVariants = {
-  oculto: { opacity: 0, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
-
-/** Entrada escalonada de las filas: ~50ms entre una y la siguiente. */
-const filaVariants = {
-  oculto: { opacity: 0, y: 10 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      delay: 0.7 + i * 0.05,
-      ease: [0.16, 1, 0.3, 1] as const,
-    },
-  }),
-};
-
-export function HeroDashboard({ className }: { className?: string }) {
-  const menosMovimiento = usePrefiereMenosMovimiento();
-  const ref = useRef<HTMLDivElement>(null);
-
-  const [ventas, setVentas] = useState(VENTAS_INICIAL);
-  const [stock, setStock] = useState(STOCK_INICIAL);
-  const [destello, setDestello] = useState<number | null>(null);
-
-  /**
-   * Latido del panel. Se arranca y se para según dos condiciones:
-   *  - IntersectionObserver: el hero está en pantalla.
-   *  - visibilitychange: la pestaña está al frente.
-   * Un setInterval eterno en segundo plano no se ve, pero sí gasta batería.
-   */
-  useEffect(() => {
-    if (menosMovimiento) return;
-
-    const el = ref.current;
-    if (!el) return;
-
-    let visible = false;
-    let intervalo = 0;
-    let limpiarDestello = 0;
-
-    const latido = () => {
-      setVentas((v) => v + 1 + Math.floor(Math.random() * 3));
-      setStock((s) => Math.max(0, s - (1 + Math.floor(Math.random() * 4))));
-
-      const fila = Math.floor(Math.random() * PRODUCTOS.length);
-      setDestello(fila);
-      window.clearTimeout(limpiarDestello);
-      limpiarDestello = window.setTimeout(() => setDestello(null), 900);
-    };
-
-    const arrancar = () => {
-      if (intervalo || !visible || document.hidden) return;
-      intervalo = window.setInterval(latido, INTERVALO_MS);
-    };
-
-    const parar = () => {
-      window.clearInterval(intervalo);
-      intervalo = 0;
-    };
-
-    const io = new IntersectionObserver(
-      ([entrada]) => {
-        visible = entrada.isIntersecting;
-        if (visible) arrancar();
-        else parar();
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-
-    const onVisibilidad = () => (document.hidden ? parar() : arrancar());
-    document.addEventListener("visibilitychange", onVisibilidad);
-
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibilidad);
-      parar();
-      window.clearTimeout(limpiarDestello);
-    };
-  }, [menosMovimiento]);
-
-  const animarNumeros = !menosMovimiento;
-
-  return (
-    <motion.div
-      ref={ref}
-      variants={panelVariants}
-      initial="oculto"
-      animate="visible"
-      data-yi-anim
-      className={cn("w-full will-change-transform", className)}
-    >
-      {/*
-        La inclinación 3D va en un envoltorio propio: el elemento de fuera lo
-        anima Motion (opacidad + escala) y pelearse por la misma propiedad
-        `transform` haría que una sobrescribiera a la otra.
-      */}
-      <div className="yi-inclinado will-change-transform">
-        {/*
-          Todo el panel es aria-hidden salvo la etiqueta de honestidad: para un
-          lector de pantalla son 15 cifras inventadas sin ningún valor, y el
-          mensaje real ya está en el h1 y el subtítulo.
-        */}
-        <div
-          aria-hidden="true"
-          className={cn(
-            "relative overflow-hidden rounded-xl",
-            // Pieza de contraste: mantiene fondo oscuro en ambos temas. En
-            // claro se le añade un anillo claro alrededor para que se lea como
-            // un objeto sobre el papel y no como un parche pegado.
-            "bg-yi-carbon ring-1 ring-white/10",
-            "shadow-[0_24px_60px_-20px_rgb(16_24_32/0.45)]",
-            "ring-offset-0 dark:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)]",
-          )}
-        >
-          {/* Barra superior */}
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5 xs:px-4">
-            <span className="min-w-0 truncate text-[0.8125rem] font-semibold text-yi-oscuro-texto">
-              Sucursal Centro · hoy
-            </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-yi-oscuro-secundario">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="yi-aro-pulso absolute inset-0 rounded-full bg-yi-verde" />
-                <span className="yi-punto-pulso relative h-1.5 w-1.5 rounded-full bg-yi-verde" />
-              </span>
-              en vivo
-            </span>
-          </div>
-
-          {/* KPIs. A 320px caben los tres en una fila reduciendo la cifra;
-              el `min-w-0` evita que un número largo fuerce scroll lateral. */}
-          <div className="grid grid-cols-3 gap-px bg-white/10">
-            {[
-              { etiqueta: "Ventas", nodo: <Contador valor={ventas} animar={animarNumeros} /> },
-              {
-                etiqueta: "En stock",
-                nodo: (
-                  <Contador
-                    valor={stock}
-                    animar={animarNumeros}
-                    className="text-amber-300"
-                  />
-                ),
-              },
-              { etiqueta: "Clientes", nodo: <span className="tabular-nums">{CLIENTES}</span> },
-            ].map(({ etiqueta, nodo }) => (
-              <div key={etiqueta} className="min-w-0 bg-yi-carbon px-2 py-3 xs:px-3">
-                <div className="truncate text-[0.625rem] font-semibold uppercase tracking-wide text-yi-oscuro-secundario">
-                  {etiqueta}
-                </div>
-                <div className="mt-0.5 font-display text-[clamp(1.125rem,1rem+1.1vw,1.5rem)] font-extrabold leading-none text-white">
-                  {nodo}
-                </div>
-              </div>
+    <figure className={styles.demo} {...gestos}>
+      <div className={styles.panel}>
+        <div className={styles.barra}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            <path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+          </svg>
+          Panel de control
+          <span>Sincronizado</span>
+        </div>
+        <div className={styles.cuerpo}>
+          <div role="group" aria-label="Métricas de ejemplo" className={styles.metricas}>
+            {metricas.map((m, i) => (
+              <button key={m.nombre} type="button" aria-pressed={indice === i} onClick={() => seleccionar(i)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                  <path d={m.icono}/>
+                </svg>
+                {m.nombre}
+                <strong>{m.valor}</strong>
+              </button>
             ))}
           </div>
-
-          {/* Lista de productos */}
-          <ul className="divide-y divide-white/5 px-1.5 py-1.5 xs:px-2">
-            {PRODUCTOS.map((p, i) => (
-              <motion.li
-                key={p.nombre}
-                custom={i}
-                variants={filaVariants}
-                data-yi-anim
-                className="relative flex items-center gap-2 rounded-lg px-1.5 py-2 xs:gap-3 xs:px-2"
-              >
-                {/* Destello de sincronización: una capa aparte, para no animar
-                    el color de fondo de la fila (que dispara repaints). */}
-                <motion.span
-                  className="pointer-events-none absolute inset-0 rounded-lg bg-yi-verde/20"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: destello === i ? 1 : 0 }}
-                  transition={{ duration: destello === i ? 0.18 : 0.6 }}
-                />
-                <span className="relative min-w-0 flex-1 truncate text-[0.75rem] text-yi-oscuro-texto xs:text-[0.8125rem]">
-                  {p.nombre}
-                </span>
-                <span className="relative shrink-0 tabular-nums text-[0.75rem] font-semibold text-yi-oscuro-secundario">
-                  {p.cantidad} pz
-                </span>
-                <span
-                  className={cn(
-                    "relative shrink-0 rounded-full px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wide xs:px-2 xs:text-[0.625rem]",
-                    CHIP[p.estado],
-                  )}
-                >
-                  {ETIQUETA_CHIP[p.estado]}
-                </span>
-              </motion.li>
-            ))}
-          </ul>
-
-          {/* Etiqueta de honestidad: dentro del panel, en una esquina, con
-              contraste suficiente para leerse si alguien la busca. */}
-          <p className="border-t border-white/10 px-3 py-1.5 text-right text-[0.625rem] leading-none text-yi-oscuro-secundario/80 xs:px-4">
-            Ejemplo ilustrativo
-          </p>
+          <div aria-live="polite" aria-atomic="true">
+            <div className={styles.detalle}>
+              {actual.detalle}
+              <span>{actual.cambio} vs. ayer</span>
+            </div>
+            <svg key={indice} className={styles.grafica} viewBox="0 0 400 148" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="relleno" x2="0" y2="1">
+                  <stop stopColor="#2ec486" stopOpacity=".42"/>
+                  <stop offset="1" stopColor="#2ec486" stopOpacity=".02"/>
+                </linearGradient>
+              </defs>
+              {[10,52,94,136].map(y => <path key={y} d={`M0 ${y}h400`} stroke="currentColor" strokeOpacity=".16" strokeDasharray="3 4"/>)}
+              <path d={actual.curva + " V148 H0 Z"} fill="url(#relleno)"/>
+              <path pathLength="1" d={actual.curva} stroke="#1eb981" strokeWidth="3" fill="none" strokeLinejoin="round"/>
+              <circle cx="400" cy={[9,99,20][indice]} r="6" fill="#1eb981" stroke="white" strokeWidth="2"/>
+            </svg>
+            <div className={styles.horas} aria-hidden="true">
+              {["08:00","10:00","12:00","14:00","16:00","18:00"].map(h => <span key={h}>{h}</span>)}
+            </div>
+            <div key={`aviso-${indice}`} className={styles.aviso} data-cambio="">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="m5 12 5 5 9-10"/>
+              </svg>
+              <div><strong>{actual.aviso}</strong>{actual.texto}</div>
+            </div>
+          </div>
         </div>
       </div>
-    </motion.div>
+      <figcaption>Demo interactiva · Datos ficticios</figcaption>
+    </figure>
   );
 }
-
-export default HeroDashboard;

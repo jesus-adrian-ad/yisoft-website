@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { irASeccion } from "@/lib/navegacion";
 import type Lenis from "lenis";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -55,7 +56,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       if (instancia || cancelado) return;
 
       const { default: Lenis } = await import("lenis");
-      if (cancelado || instancia) return;
+      if (cancelado || instancia || mq.matches) return;
 
       instancia = new Lenis({
         lerp: 0.1,
@@ -89,17 +90,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
         if (!href || !href.startsWith("#") || href === "#") return;
         if (anchor.hasAttribute("download") || anchor.target === "_blank") return;
 
-        const destino = document.querySelector(href);
-        if (!destino) return;
-
+        if (!document.getElementById(href.slice(1))) return;
         event.preventDefault();
-        // Sin offset: Lenis ya resta el `scroll-padding-top` del <html>,
-        // que es donde vive la compensación del header.
-        instancia?.scrollTo(destino as HTMLElement, { duration: 1.1 });
-        history.pushState(null, "", href);
-        const destinoEl = destino as HTMLElement;
-        if (!destinoEl.hasAttribute("tabindex")) destinoEl.setAttribute("tabindex", "-1");
-        destinoEl.focus({ preventScroll: true });
+        irASeccion(href, { lenis: instancia, menosMovimiento: mq.matches });
       };
 
       document.addEventListener("click", onAnchorClick);

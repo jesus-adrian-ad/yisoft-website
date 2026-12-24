@@ -57,6 +57,11 @@ type Site = {
     /** Fragmento exacto de `parrafo2` que va resaltado. */
     readonly resalte: string;
     readonly credencial: string;
+    readonly areas: readonly {
+      readonly nombre: string;
+      readonly pregunta: string;
+      readonly respuesta: string;
+    }[];
   };
   readonly problema: {
     readonly eyebrow: string;
@@ -276,17 +281,12 @@ export const site = {
    */
   hero: {
     badge: "Disponible para nuevos proyectos",
-    // Dos líneas separadas a propósito: cada una se revela por su cuenta y la
-    // segunda va en un tono más apagado para crear jerarquía dentro del h1.
-    titulo: [
-      "Tu inventario, tus clientes y tus ventas.",
-      "Al fin en el mismo lugar.",
-    ],
+    titulo: ["Software a la medida de", "tu negocio."],
     subtitulo:
-      "Sistemas a la medida para empresas con varias áreas o sucursales que hoy operan a ciegas.",
+      "Conectamos inventario, ventas y clientes en un solo sistema para que todas tus sucursales trabajen con la misma información.",
     ctas: [
-      { label: "Hablemos", href: "#contacto", variante: "primaria", evento: "hablemos" },
-      { label: "Ver cómo trabajamos", href: "#proceso", variante: "secundaria", evento: "ver_proceso" },
+      { label: "Cuéntanos tu proyecto", href: "#contacto", variante: "primaria", evento: "hablemos" },
+      { label: "Ver servicios", href: "#servicios", variante: "secundaria", evento: "ver_servicios" },
     ],
   },
 
@@ -310,6 +310,28 @@ export const site = {
       "En YiSoft lo hacemos al revés. Estudiamos cómo funciona tu negocio y construimos el sistema alrededor — gestión de inventario, clientes, ventas, o la landing que te dé a conocer.",
     // Único resalte de la sección: si se resaltan dos cosas, no se resaltó ninguna.
     resalte: "lo hacemos al revés",
+    areas: [
+      {
+        nombre: "Inventario",
+        pregunta: "¿Cómo mueves mercancía entre sucursales?",
+        respuesta: "Si una sucursal envía y otra recibe, adaptamos el registro para que ambas puedan consultar qué salió y qué llegó.",
+      },
+      {
+        nombre: "Ventas",
+        pregunta: "¿Cómo haces el corte al final del día?",
+        respuesta: "Si revisas las ventas por turno, organizamos el reporte por turno y sucursal para que puedas consultar cada corte.",
+      },
+      {
+        nombre: "Clientes",
+        pregunta: "¿Qué necesita saber tu equipo al atender a un cliente?",
+        respuesta: "Si varias personas atienden al mismo cliente, reunimos su historial de compras y definimos quién puede consultarlo.",
+      },
+      {
+        nombre: "Sitio web",
+        pregunta: "¿Qué te preguntan antes de comprar?",
+        respuesta: "Si te piden el catálogo por WhatsApp, mostramos los productos en tu sitio y facilitamos que te escriban para hacer un pedido.",
+      },
+    ],
     credencial:
       "Años construyendo sistemas de gestión interna para el sector bancario, y landings para negocios que necesitan darse a conocer.",
   },
@@ -596,6 +618,8 @@ export const site = {
   },
 
   nav: [
+    { id: "inicio", label: "Inicio", href: "#inicio" },
+    { id: "nosotros", label: "Nosotros", href: "#nosotros" },
     { id: "problema", label: "Problema", href: "#problema" },
     { id: "solucion", label: "Solución", href: "#solucion" },
     { id: "servicios", label: "Servicios", href: "#servicios" },

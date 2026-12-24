@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useLayoutEffect, useRef } from "react";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/cn";
-import {
-  useAnimacionesCompletas,
-  usePrefiereMenosMovimiento,
-} from "@/lib/hooks/useMediaQuery";
-import ThemeToggle from "@/components/layout/ThemeToggle";
-import Button from "@/components/ui/Button";
+import Logo from "@/components/ui/Logo";
+import { useLenis } from "./LenisProvider";
+import NavLink, { ContactoNav } from "./NavLink";
+import ThemeToggle from "./ThemeToggle";
+import s from "./Header.module.css";
 
 type MobileMenuProps = {
   id: string;
@@ -19,165 +16,62 @@ type MobileMenuProps = {
   onNavegar: (href: string) => void;
 };
 
-const SELECTOR_FOCUSABLE =
-  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export default function MobileMenu({ id, abierto, activo, onCerrar, onNavegar }: MobileMenuProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const lenis = useLenis();
 
-export function MobileMenu({ id, abierto, activo, onCerrar, onNavegar }: MobileMenuProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const menosMovimiento = usePrefiereMenosMovimiento();
+  // showModal aísla el resto de la página y devuelve el foco al cerrar.
+  useLayoutEffect(() => {
+    const dialogo = ref.current;
+    if (!abierto || !dialogo) return;
+    dialogo.showModal();
+    return () => dialogo.close();
+  }, [abierto]);
 
-  /* Foco atrapado + Escape. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!abierto) return;
-
-    const panel = panelRef.current;
-    if (!panel) return;
-
-    // El foco entra al panel; el primer enlace es el destino natural.
-    const primero = panel.querySelector<HTMLElement>(SELECTOR_FOCUSABLE);
-    primero?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCerrar();
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const focusables = Array.from(
-        panel.querySelectorAll<HTMLElement>(SELECTOR_FOCUSABLE),
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
-      if (focusables.length === 0) return;
-
-      const primeroEl = focusables[0];
-      const ultimo = focusables[focusables.length - 1];
-      const actual = document.activeElement;
-
-      if (event.shiftKey && (actual === primeroEl || !panel.contains(actual))) {
-        event.preventDefault();
-        ultimo.focus();
-      } else if (!event.shiftKey && (actual === ultimo || !panel.contains(actual))) {
-        event.preventDefault();
-        primeroEl.focus();
-      }
+    const raiz = document.documentElement;
+    const anterior = raiz.style.overflow;
+    raiz.style.overflow = "hidden";
+    lenis?.stop();
+    return () => {
+      raiz.style.overflow = anterior;
+      lenis?.start();
     };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [abierto, onCerrar]);
-
-  /* Cortina y lista.
-     - Movimiento reducido: sin animación, aparición directa.
-     - Pantallas <768px: animación recortada (el menú ocupa toda la pantalla y
-       una entrada larga se siente lenta en un teléfono).
-     - Resto: entrada escalonada completa. */
-  const completas = useAnimacionesCompletas();
-  const duracion = menosMovimiento ? 0 : completas ? 0.28 : 0.18;
-  const stagger = menosMovimiento ? 0 : completas ? 0.06 : 0.035;
-  const desplazamiento = menosMovimiento ? 0 : completas ? 16 : 8;
+  }, [abierto, lenis]);
 
   return (
-    <AnimatePresence>
-      {abierto && (
-        <motion.div
-          id={id}
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menú de navegación"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: duracion, ease: [0.22, 1, 0.36, 1] }}
-          className={cn(
-            "fixed inset-0 z-40 lg:hidden",
-            "min-h-dvh w-full overflow-y-auto",
-            "bg-yi-papel/95 backdrop-blur-xl dark:bg-yi-carbon/95",
-            "fijo-seguro-top",
-          )}
-        >
-          {/* A 320x568 (iPhone SE) el menú entero tiene que caber sin scroll:
-              menos aire arriba, enlaces más bajos y tipografía un escalón
-              menor. Desde 360px recupera el tamaño completo. */}
-          <div className="flex min-h-dvh flex-col justify-between px-4 pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] xs:px-5 xs:pt-24 xs:pb-[max(2rem,env(safe-area-inset-bottom,0px))]">
-            <motion.ul
-              initial="oculto"
-              animate="visible"
-              variants={{
-                visible: { transition: { staggerChildren: stagger, delayChildren: stagger } },
-                oculto: {},
-              }}
-              className="flex flex-col items-center gap-1 xs:gap-2"
-            >
-              {site.nav.map((link) => (
-                <motion.li
-                  key={link.id}
-                  variants={{
-                    oculto: { opacity: 0, y: desplazamiento },
-                    visible: { opacity: 1, y: 0 },
-                  }}
-                  transition={{ duration: duracion, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full"
-                >
-                  <a
-                    href={link.href}
-                    aria-current={activo === link.id ? "true" : undefined}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                      event.preventDefault();
-                      onNavegar(link.href);
-                    }}
-                    className={cn(
-                      // min-h-12 = 48px: sigue por encima del mínimo táctil de 44.
-                      "flex min-h-12 w-full items-center justify-center rounded-boton px-4 xs:min-h-14",
-                      "font-display text-h3 font-extrabold tracking-tight xs:text-h2",
-                      "transition-colors duration-200",
-                      activo === link.id
-                        ? "text-yi-verde"
-                        : "text-yi-azul dark:text-yi-oscuro-titulo",
-                    )}
-                  >
-                    {link.label}
-                  </a>
-                </motion.li>
-              ))}
-            </motion.ul>
-
-            <motion.div
-              initial={{ opacity: 0, y: desplazamiento }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: duracion,
-                delay: menosMovimiento ? 0 : stagger * (site.nav.length + 1),
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mt-6 flex flex-col items-center gap-4 xs:mt-10 xs:gap-6"
-            >
-              <Button
-                href={site.cta.href}
-                tamano="lg"
-                fluido
-                onClick={(event) => {
-                  event.preventDefault();
-                  onNavegar(site.cta.href);
-                }}
-              >
-                {site.cta.label}
-              </Button>
-
-              <div className="flex items-center gap-3">
-                <span className="text-small text-yi-gris dark:text-yi-oscuro-secundario">
-                  Tema
-                </span>
-                <ThemeToggle />
-              </div>
-            </motion.div>
+    <dialog id={id} ref={ref} aria-label="Menú de navegación" className={s.menu}
+      data-lenis-prevent onCancel={e => { e.preventDefault(); onCerrar(); }}
+      onClick={e => { if (e.target === e.currentTarget) onCerrar(); }}>
+      <div className={s.panel}>
+        <div className={s.cabecera}>
+          <Logo ancho={116} />
+          <button type="button" aria-label="Cerrar menú de navegación" onClick={onCerrar}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M5 5l14 14M19 5 5 19" />
+            </svg>
+          </button>
+        </div>
+        <nav aria-label="Principal">
+          <p className={s.etiqueta}>Navegación</p>
+          <ul>
+            {site.nav.map(link => (
+              <li key={link.id}>
+                <NavLink movil link={link} activo={activo === link.id} onNavegar={onNavegar} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className={s.pie}>
+          <div className={s.apariencia}>
+            <span>Tema</span>
+            {abierto && <ThemeToggle className={s.tema} />}
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <ContactoNav activo={activo === "contacto"} onNavegar={onNavegar} />
+        </div>
+      </div>
+    </dialog>
   );
 }
-
-export default MobileMenu;

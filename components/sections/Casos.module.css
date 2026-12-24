@@ -1,0 +1,207 @@
+.lista { display: grid; gap: .9rem; }
+.escena {
+  border: 1px solid var(--linea);
+  background: var(--papel);
+  border-radius: 1.2rem;
+  scroll-margin-top: 1rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.escena[open] { border-color: #2ec486; box-shadow: var(--sombra); }
+.escena summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.15rem 1.35rem;
+  border-radius: inherit;
+}
+.escena summary::-webkit-details-marker { display: none; }
+.escena summary:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+.icono {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: .85rem;
+  color: var(--verde);
+  background: var(--menta);
+}
+.escena[open] .icono { background: #2ec486; color: #102e42; }
+.escena h3, .pilar h3 {
+  font: 700 clamp(1.05rem, 1.35vw, 1.4rem)/1.28 var(--font-display);
+  letter-spacing: -.025em;
+  color: var(--tinta);
+}
+.signo {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--verde);
+  display: grid;
+  place-items: center;
+}
+.signo::before, .signo::after {
+  grid-area: 1 / 1;
+  content: "";
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .2s;
+}
+.signo::after { transform: rotate(90deg); }
+.escena[open] .signo::after { transform: rotate(0); }
+.escena > div { padding: 0 2rem 1rem 5.15rem; font-size: .95em; }
+.escena a, .acciones a:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  color: var(--verde);
+  font-weight: 600;
+}
+.escena a { margin-top: .55rem; }
+.escena a span, .demo span { font-size: 1.25em; }
+.selector {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-bottom: 1.5rem;
+}
+.selector button, .switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: .95rem;
+  padding: .7rem 1.15rem;
+  cursor: pointer;
+  border: 1px solid #bcdfe545;
+  border-radius: .85rem;
+  color: #e6f2f7;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.selector svg { width: 1.25rem; height: 1.25rem; }
+.selector button[aria-pressed="true"] {
+  color: var(--verde);
+  background: #2ec48622;
+  border-color: #2ec486;
+}
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 5rem);
+  padding: clamp(1.3rem, 3.5vw, 3.75rem);
+  border-radius: 1.5rem;
+  background: #ffffff09;
+  border: 1px solid #bcdfe52b;
+}
+.pilar h3 { font-size: clamp(1.4rem, 2vw, 2.2rem); line-height: 1.15; text-wrap: balance; }
+.pilar p { margin-block: 1rem 1.5rem; font-size: .96em; }
+.pilar strong { color: var(--verde); }
+.acciones { display: flex; flex-wrap: wrap; gap: .65rem 1.4rem; font-size: .96rem; }
+.acciones .demo:not([hidden]) {
+  border-radius: .75rem;
+  padding: .6rem 1.15rem;
+  background: #2ec486;
+  color: #082e2b;
+}
+.comparacion {
+  background: #0b2437;
+  border: 1px solid #bcdfe52b;
+  box-shadow: 0 18px 30px -16px #00131f80;
+  border-radius: 1.2rem;
+  padding: clamp(1rem, 2vw, 2rem);
+  font-size: clamp(.95rem, 1.12vw, 1.15rem);
+}
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: .95rem;
+  background: #ffffff0e;
+  padding: .27rem;
+}
+.switch button { padding: .45rem; border-color: transparent; }
+.switch button[aria-pressed="true"] { background: #e3f8ef; color: #0d5946; }
+.ejemplo { color: white; margin: 1.45rem 0 1rem; font-size: 1.1em; font-weight: 700; }
+.pasos { display: grid; gap: 1rem; }
+.pasos li { display: flex; gap: .85rem; align-items: center; position: relative; min-height: 2.6rem; }
+.pasos span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #ffffff12;
+  color: #cfe1ef;
+  font-weight: 700;
+}
+.pasos[data-despues="true"] span { background: #2ec48622; color: var(--verde); }
+.pasos li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 1rem);
+  left: 1rem;
+  background: #cde8f33b;
+  height: calc(100% - 1rem);
+  width: 1px;
+}
+@media (hover: hover) {
+  .escena:hover, .selector button:hover, .switch button:hover { border-color: #2ec486; }
+  .acciones a:not(.demo):hover, .escena a:hover { text-decoration: underline; }
+  .acciones .demo:not([hidden]):hover { background: #56dcad; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .escena[open] > div, .pasos li { animation: revelar .23s ease-out; }
+  @keyframes revelar { from { opacity: .4; transform: translateY(4px); } }
+}
+@media (max-width: 899px) {
+  .detalle { grid-template-columns: minmax(0,1fr); }
+  .selector button { font-size: .9rem; padding: .65rem .85rem; }
+}
+@media (max-width: 580px) {
+  .escena summary { gap: .7rem; padding: 1rem; }
+  .escena > div { padding: 0 1rem .75rem; }
+  .escena h3 { font-size: 1rem; }
+  .icono { width: 2.15rem; height: 2.15rem; border-radius: .65rem; }
+  .icono svg { width: 20px; }
+  .selector { justify-content: start; gap: .45rem; }
+  .selector button { font-size: .84rem; padding-inline: .7rem; }
+  .selector svg { display: none; }
+  .detalle { padding: 1rem; gap: 1.25rem; }
+  .acciones { gap: .5rem 1rem; font-size: .88rem; }
+  .switch button { font-size: .85rem; }
+}
+@media (scripting: none) {
+  .selector, .comparacion { display: none; }
+  .detalle { display: block; }
+  .pilar[hidden] { display: block; margin-top: 2rem; }
+  .acciones a[hidden] { display: none; }
+  .escena a { display: none; }
+}
+
+@media (621px <= width <= 900px) and (scripting: enabled) {
+  .selector { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .5rem; }
+  .selector button {
+    flex-direction: column;
+    gap: .3rem;
+    padding: .65rem .15rem;
+    font-size: clamp(.76rem, 1.78vw, .9rem);
+    line-height: 1.35;
+    text-align: center;
+  }
+}
+@media (720px <= width <= 1024px) {
+  .detalle { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.4rem; padding: 1.4rem; }
+  .acciones { font-size: .87rem; gap: .4rem .8rem; }
+  .acciones .demo:not([hidden]) { padding-inline: .8rem; }
+  .escena summary { padding: .85rem; gap: .75rem; }
+  .escena > div { padding-inline: 4.4rem 1rem; }
+  .pasos li { gap: .65rem; }
+}

@@ -1,24 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import FormularioContacto from "./FormularioContacto";
 import { site, ID_TITULO_CONTACTO } from "@/lib/site";
 import { track } from "@/lib/track";
 import { enviarContacto } from "@/app/acciones/enviar-contacto";
-import {
-  CAMPO_MARCA,
-  CAMPO_TRAMPA,
-  CAMPOS,
-  ESTADO_INICIAL,
-  validarCampo,
-  type ErroresContacto,
-  type NombreCampo,
-  type ValoresContacto,
-} from "@/lib/validacion";
+import { ESTADO_INICIAL } from "@/lib/validacion";
+import s from "./Secciones.module.css";
 import Container from "@/components/ui/Container";
 import { RevelarAlScroll, RevelarGrupo } from "@/components/ui/RevelarAlScroll";
 import Button from "@/components/ui/Button";
-import Campo from "@/components/ui/Campo";
 import CorreoCopiable from "@/components/ui/CorreoCopiable";
 
 const { contacto, contact } = site;
@@ -103,210 +94,9 @@ function ContactoDirecto({ conLinea = false }: { conLinea?: boolean }) {
   );
 }
 
-/* -------------------------------------------------------------------------
-   Estado ENVIANDO
-
-   `useFormStatus` solo funciona en un componente HIJO del <form>, no en el
-   que lo renderiza. Por eso los campos y el botón viven aquí dentro: así el
-   mismo `pending` bloquea los controles y cambia el botón, sin que el padre
-   tenga que llevar una bandera propia que podría desincronizarse.
-
-   Bloquear el <fieldset> es lo que impide el envío duplicado por doble clic.
-------------------------------------------------------------------------- */
-function CuerpoFormulario({
-  errores,
-  valores,
-  alSalirDelCampo,
-}: {
-  errores: ErroresContacto;
-  valores: Partial<ValoresContacto>;
-  alSalirDelCampo: (campo: NombreCampo) => void;
-}) {
-  const { pending } = useFormStatus();
-  const { campos, opciones, boton, botonEnviando } = contacto.formulario;
-
-  return (
-    <fieldset disabled={pending} className="m-0 min-w-0 border-0 p-0">
-      {/* Nombre y correo comparten renglón desde 620px. Por debajo, cada uno
-          a lo ancho: dos columnas en un teléfono dejan campos de 130px. */}
-      <div className="grid gap-x-5 min-[620px]:grid-cols-2">
-        <Campo
-          tipo="texto"
-          nombre="nombre"
-          label={campos.nombre.label}
-          error={errores.nombre}
-          defaultValue={valores.nombre}
-          onBlur={() => alSalirDelCampo("nombre")}
-          maxLength={80}
-          requerido
-        />
-        <Campo
-          tipo="email"
-          nombre="correo"
-          label={campos.correo.label}
-          ayuda={campos.correo.ayuda}
-          error={errores.correo}
-          defaultValue={valores.correo}
-          onBlur={() => alSalirDelCampo("correo")}
-          maxLength={254}
-          requerido
-        />
-      </div>
-
-      <Campo
-        tipo="select"
-        nombre="necesidad"
-        label={campos.necesidad.label}
-        vacia={campos.necesidad.vacia}
-        opciones={opciones}
-        error={errores.necesidad}
-        defaultValue={valores.necesidad}
-        /* En un <select> el cambio ES la interacción: esperar al blur dejaría
-           el error puesto después de que ya eligieron. */
-        onChange={() => alSalirDelCampo("necesidad")}
-        onBlur={() => alSalirDelCampo("necesidad")}
-        requerido
-      />
-
-      <Campo
-        tipo="textarea"
-        nombre="mensaje"
-        label={campos.mensaje.label}
-        ayuda={campos.mensaje.ayuda}
-        error={errores.mensaje}
-        defaultValue={valores.mensaje}
-        onBlur={() => alSalirDelCampo("mensaje")}
-        maxLength={2000}
-        requerido
-      />
-
-      {/* --- Consentimiento ---
-          Separado por una línea y con más aire que entre campos: es una
-          decisión que se toma, no un dato que se teclea, y el espacio es lo
-          que lo dice sin necesidad de escribirlo. */}
-      <div className="mt-2 border-t border-yi-azul/12 pt-8 dark:border-white/10">
-        <div className="flex items-start gap-3">
-          {/* Checkbox nativo. Un <div> con onClick no se marca con la barra
-              espaciadora, no lo anuncia el lector como casilla y no lo envía
-              el formulario sin JavaScript. */}
-          <input
-            type="checkbox"
-            id="contacto-aceptacion"
-            name="aceptacion"
-            aria-describedby={
-              errores.aceptacion
-                ? "contacto-aceptacion-error contacto-aceptacion-apoyo"
-                : "contacto-aceptacion-apoyo"
-            }
-            aria-invalid={errores.aceptacion ? true : undefined}
-            /* Obligatoria, y hay que decirlo: sin esto el lector la anuncia
-               como una casilla opcional más. Va en aria y no en `required`
-               por el mismo motivo que los demás campos (ver Campo.tsx). */
-            aria-required="true"
-            onChange={() => alSalirDelCampo("aceptacion")}
-            className={
-              "mt-3 size-5 shrink-0 cursor-pointer accent-yi-verde " +
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yi-verde"
-            }
-          />
-          <div className="min-w-0">
-            {/* `min-h-11` + padding: la etiqueta ES el área tocable, y al
-                hacer clic en el texto se marca la casilla. */}
-            <label
-              htmlFor="contacto-aceptacion"
-              className="flex min-h-11 cursor-pointer items-center py-2 font-sans text-body text-yi-tinta dark:text-yi-oscuro-texto"
-            >
-              {contacto.privacidad.aceptacion}
-            </label>
-
-            {/* Este párrafo NO es adorno: es lo que hace informado —y por
-                tanto válido— el consentimiento de arriba. Va completo, a la
-                vista, sin acordeón y sin enlace a una página que no existe. */}
-            <p
-              id="contacto-aceptacion-apoyo"
-              className="mt-1 max-w-[62ch] font-sans text-small text-yi-gris dark:text-yi-oscuro-secundario"
-            >
-              {contacto.privacidad.apoyo}
-            </p>
-          </div>
-        </div>
-
-        {/* Misma ranura reservada que los demás campos: dos renglones de
-            `text-small` en `em`, para que el error no empuje el botón. */}
-        <div className="mt-2 min-h-[3.2em] text-small" aria-live="polite">
-          {errores.aceptacion ? (
-            <p
-              id="contacto-aceptacion-error"
-              className="font-sans text-small text-yi-error dark:text-yi-error-oscuro"
-            >
-              {errores.aceptacion}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      {/* A ancho completo en móvil; desde 620px, lo que mida su texto. */}
-      <div className="flex">
-        <div className="w-full min-[620px]:w-auto">
-          <Button type="submit" tamano="lg" fluido disabled={pending}>
-            {pending ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
-                />
-                {botonEnviando}
-              </>
-            ) : (
-              boton
-            )}
-          </Button>
-        </div>
-      </div>
-    </fieldset>
-  );
-}
-
-/* -------------------------------------------------------------------------
-   Sección
-------------------------------------------------------------------------- */
 export function Contacto() {
-  const [estado, accion] = useActionState(enviarContacto, ESTADO_INICIAL);
-
-  /* Los errores se inicializan DESDE el estado de la acción, y no en vacío,
-     por el camino sin JavaScript: ahí no corre ningún efecto, así que si el
-     primer render no los pinta, no los pinta nadie. */
-  const [errores, setErrores] = useState<ErroresContacto>(
-    estado.estado === "error" ? estado.errores : {},
-  );
-  const [estadoVisto, setEstadoVisto] = useState(estado);
-
-  const formRef = useRef<HTMLFormElement>(null);
+  const [estado, accion, enviando] = useActionState(enviarContacto, ESTADO_INICIAL);
   const exitoRef = useRef<HTMLDivElement>(null);
-
-  /* Capa 2 del antispam: el momento en que se montó el formulario.
-     Va en estado y NO escribiendo `.value` sobre un input con `defaultValue`.
-     Medido: con `defaultValue`, el primer re-render que provoca el <select>
-     borra el valor del DOM —mismo nodo, sin remontaje— porque React reafirma
-     el `defaultValue` vacío. Controlado, React lo reescribe en cada render y
-     no hay forma de que se pierda a mitad del llenado. */
-  const [marca, setMarca] = useState("");
-
-  /* Ajuste durante el render, no en un efecto: cuando vuelve la acción, los
-     errores del servidor pasan a ser los que manda la UI, y a partir de ahí
-     cada validación en onBlur los va limpiando conforme se corrigen. */
-  if (estado !== estadoVisto) {
-    setEstadoVisto(estado);
-    setErrores(estado.estado === "error" ? estado.errores : {});
-  }
-
-  /* Se sella al montar, en el cliente, y no en el servidor: la página es
-     estática, así que un valor renderizado allí sería la hora de la
-     compilación y la comprobación no mediría nada. En SSR sale vacío, que es
-     justo lo que el servidor interpreta como "sin JavaScript" y no descarta. */
-  useEffect(() => {
-    setMarca(String(Date.now()));
-  }, []);
 
   useEffect(() => {
     if (estado.estado === "ok") {
@@ -314,60 +104,11 @@ export function Contacto() {
          mensaje: la analítica no es sitio para datos de nadie. */
       track("form_submit", { seccion: "contacto", tipo: estado.tipo });
       exitoRef.current?.focus();
-      return;
-    }
-
-    if (estado.estado === "error") {
-      /* El foco va al primer campo con error, en el orden en que se ven. Si
-         el fallo fue general (correo caído, límite por IP), no hay campo al
-         que ir: lo anuncia el role="alert" del mensaje. */
-      const primero = CAMPOS.find((campo) => estado.errores[campo]);
-      if (!primero) return;
-      const control = formRef.current?.elements.namedItem(primero);
-      if (control instanceof HTMLElement) control.focus();
     }
   }, [estado]);
 
-  /** Lee el valor vivo del formulario y revalida ese campo con el mismo esquema. */
-  function alSalirDelCampo(campo: NombreCampo) {
-    const form = formRef.current;
-    if (!form) return;
-
-    const leer = (nombre: string) => {
-      const el = form.elements.namedItem(nombre);
-      return el instanceof HTMLInputElement ||
-        el instanceof HTMLTextAreaElement ||
-        el instanceof HTMLSelectElement
-        ? el.value
-        : "";
-    };
-    const casilla = form.elements.namedItem("aceptacion");
-
-    const mensaje = validarCampo(campo, {
-      nombre: leer("nombre"),
-      correo: leer("correo"),
-      necesidad: leer("necesidad"),
-      mensaje: leer("mensaje"),
-      aceptacion: casilla instanceof HTMLInputElement ? casilla.checked : false,
-    });
-
-    setErrores((previos) => ({ ...previos, [campo]: mensaje }));
-  }
-
-  const valores = estado.estado === "error" ? (estado.valores ?? {}) : {};
-  const mensajeGeneral =
-    estado.estado === "error" ? estado.mensajeGeneral : undefined;
-
   return (
-    <div
-      className={[
-        // Alterna respecto a "Proceso" (papel / velo blanco): aquí toca el
-        // blanco puro y, en oscuro, el carbón desnudo del body.
-        "bg-white dark:bg-transparent",
-        // El contrato topa el padding vertical en 3rem a 320px.
-        "py-12 xs:py-seccion",
-      ].join(" ")}
-    >
+    <div className={s.contacto}>
       <Container>
         {/* Dos columnas desde 900px: 40% para el discurso y 60% para el
             formulario, que necesita el ancho para que nombre y correo quepan
@@ -381,11 +122,11 @@ export function Contacto() {
             el enlace de WhatsApp llega DESPUÉS del formulario, aunque se vea
             a su izquierda. La alternativa era romper el orden de lectura en
             móvil, que es de donde entra casi todo el tráfico. */}
-        <div className="grid gap-y-10 mdx:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] mdx:items-start mdx:gap-x-16 mdx:gap-y-12">
+        <div className="grid gap-y-10 mdx:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] mdx:items-start mdx:gap-x-16 mdx:gap-y-10 mdx:grid-rows-[auto_1fr]">
           {/* --- Encabezado --- */}
-          <RevelarGrupo className="mdx:col-start-1 mdx:row-start-1">
+          <RevelarGrupo className={s.encabezado}>
             <RevelarAlScroll delay={0}>
-              <p className="mb-4 font-sans text-label font-semibold uppercase tracking-[0.18em] text-yi-verde">
+              <p className={s.etiqueta}>
                 {contacto.eyebrow}
               </p>
             </RevelarAlScroll>
@@ -400,7 +141,7 @@ export function Contacto() {
             </RevelarAlScroll>
 
             <RevelarAlScroll delay={0.2}>
-              <p className="mt-4 max-w-[52ch] text-lead text-yi-gris dark:text-yi-oscuro-parrafo">
+              <p className={s.bajada}>
                 {contacto.subtitulo}
               </p>
             </RevelarAlScroll>
@@ -409,7 +150,7 @@ export function Contacto() {
                 verde, verde y semibold. Es lo que la gente busca al llegar
                 aquí — cuándo le van a contestar. */}
             <RevelarAlScroll delay={0.3}>
-              <p className="mt-6 flex items-start gap-2.5 font-sans text-body font-semibold text-yi-verde">
+              <p className="mt-6 flex items-start gap-2.5 font-sans text-body font-semibold text-[#087454] dark:text-yi-verde">
                 <span
                   aria-hidden="true"
                   className="mt-[0.55em] size-2 shrink-0 rounded-full bg-yi-verde"
@@ -430,10 +171,10 @@ export function Contacto() {
                 tabIndex={-1}
                 role="status"
                 aria-live="polite"
-                className="rounded-boton border border-yi-verde/35 bg-yi-verde/[0.07] p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yi-verde md:p-8"
+                className={s.exito}
               >
                 <h3 className="font-display text-h3 font-bold text-yi-azul dark:text-yi-oscuro-titulo">
-                  {contacto.exito.titulo}
+                  <span aria-hidden="true">✓ </span>{contacto.exito.titulo}
                 </h3>
                 <p className="mt-3 max-w-[52ch] text-body text-yi-gris dark:text-yi-oscuro-parrafo">
                   {contacto.exito.texto.replace("{nombre}", estado.nombre)}
@@ -445,47 +186,7 @@ export function Contacto() {
                 </div>
               </div>
             ) : (
-              /* El formulario NO va en tarjeta: sigue el lenguaje sobrio del
-                 resto de la página. Los campos sí llevan borde y fondo, que
-                 es donde de verdad hace falta la distinción. */
-              <form ref={formRef} action={accion} noValidate>
-                {/* Capa 1 del antispam. Fuera de pantalla por CSS (nunca con
-                    display:none), sin tabulación y oculto al lector. */}
-                <div className="yi-trampa" aria-hidden="true">
-                  <label htmlFor="sitio-web">Sitio web</label>
-                  <input
-                    id="sitio-web"
-                    type="text"
-                    name={CAMPO_TRAMPA}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </div>
-
-                {/* Capa 2: lo sella el efecto al montar. Sin JavaScript va
-                    vacío y el servidor entonces no descarta nada. */}
-                <input type="hidden" name={CAMPO_MARCA} value={marca} readOnly />
-
-                <CuerpoFormulario
-                  errores={errores}
-                  valores={valores}
-                  alSalirDelCampo={alSalirDelCampo}
-                />
-
-                {/* Fallo general: siempre con salida alternativa a la vista.
-                    Un "algo salió mal" sin a dónde ir deja a la persona sin
-                    manera de contactarnos, que era justo lo que venía a hacer. */}
-                {mensajeGeneral ? (
-                  <div
-                    role="alert"
-                    className="mt-6 rounded-boton border border-yi-error/40 bg-yi-error/[0.06] p-4 dark:border-yi-error-oscuro/40 dark:bg-yi-error-oscuro/[0.08]"
-                  >
-                    <p className="font-sans text-small text-yi-error dark:text-yi-error-oscuro">
-                      {mensajeGeneral}
-                    </p>
-                  </div>
-                ) : null}
-              </form>
+              <FormularioContacto estado={estado} accion={accion} enviando={enviando} />
             )}
           </div>
 
