@@ -18,7 +18,7 @@ const base =
    feedback lo da `active:`, que no se queda pegado tras el tap. */
 const variantes: Record<Variante, string> = {
   primaria:
-    "bg-yi-verde text-white border-2 border-transparent " +
+    "bg-yi-verde text-[#082e2b] border-2 border-transparent " +
     "hover-fino:bg-yi-verde-hover active:bg-yi-verde-hover",
   secundaria:
     "bg-transparent border-2 border-yi-azul text-yi-azul " +

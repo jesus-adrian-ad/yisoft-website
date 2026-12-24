@@ -30,6 +30,7 @@ type PropsBase = {
   label: string;
   /** Texto de apoyo. Cede su lugar al error mientras lo haya. */
   ayuda?: string;
+  indicador?: ReactNode;
   error?: string;
   /**
    * Marca el campo como obligatorio con `aria-required`, NO con el `required`
@@ -80,7 +81,7 @@ const control =
   "disabled:cursor-not-allowed disabled:bg-yi-azul/[0.06] dark:disabled:bg-white/[0.07]";
 
 export function Campo(props: CampoProps) {
-  const { nombre, label, ayuda, error, requerido, className, ...resto } = props;
+  const { nombre, label, ayuda, indicador, error, requerido, className, ...resto } = props;
 
   const id = `contacto-${nombre}`;
   const idAyuda = `${id}-ayuda`;
@@ -157,6 +158,7 @@ export function Campo(props: CampoProps) {
         className="mb-1.5 block font-sans text-small font-semibold text-yi-azul dark:text-yi-oscuro-titulo"
       >
         {label}
+        {indicador && <span aria-hidden="true">{indicador}</span>}
       </label>
 
       {control_jsx}

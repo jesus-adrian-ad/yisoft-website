@@ -10,14 +10,8 @@ import {
 } from "@/lib/site";
 import Hero from "@/components/sections/Hero";
 
-/**
- * Todo lo de abajo del Hero entra con `next/dynamic` (SSR sigue encendido:
- * el HTML/texto de cada sección viaja igual en la respuesta del servidor,
- * solo cambia que su JS —incluyendo el código de Motion que usan a través de
- * RevelarAlScroll— vive en un chunk aparte del bundle inicial en vez de ir
- * mezclado con el de Hero. Hero se queda con import estático a propósito: es
- * la única sección crítica para el primer render.
- */
+import Entradas from "@/components/ui/Entradas";
+
 const Nosotros = dynamic(() => import("@/components/sections/Nosotros"));
 const Problema = dynamic(() => import("@/components/sections/Problema"));
 const Solucion = dynamic(() => import("@/components/sections/Solucion"));
@@ -25,16 +19,10 @@ const Servicios = dynamic(() => import("@/components/sections/Servicios"));
 const Proceso = dynamic(() => import("@/components/sections/Proceso"));
 const Contacto = dynamic(() => import("@/components/sections/Contacto"));
 
-/**
- * Esqueleto de la landing. Cada <section id> queda lista para recibir su
- * componente desde components/sections/.
- *
- * Sigue siendo componente de servidor: solo los envoltorios de animación son
- * "use client", así que el texto de todas las secciones viaja en el HTML.
- */
 export default function Home() {
   return (
     <main id="contenido" tabIndex={-1}>
+      <Entradas />
       {sections.map(({ id, label }) => {
         if (id === "inicio") {
           // El hero pone su propio ritmo vertical (alto de viewport menos

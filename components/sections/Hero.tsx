@@ -7,6 +7,7 @@ import { track } from "@/lib/track";
 import { useAnimacionesCompletas } from "@/lib/hooks/useMediaQuery";
 import Container from "@/components/ui/Container";
 import MagneticButton from "@/components/ui/MagneticButton";
+import styles from "./Hero.module.css";
 import HeroDashboard from "@/components/sections/HeroDashboard";
 
 const SALIDA = [0.16, 1, 0.3, 1] as const;
@@ -39,10 +40,6 @@ export function Hero() {
   const yPanel = useTransform(scrollYProgress, [0, 1], [0, -26]);
   const opacidad = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
-  /* --- Indicador de scroll: se apaga en los primeros 120px --- */
-  const { scrollY } = useScroll();
-  const opacidadIndicador = useTransform(scrollY, [0, 120], [1, 0]);
-
   const estiloCopy = animaciones ? { y: yCopy, opacity: opacidad } : undefined;
   const estiloPanel = animaciones ? { y: yPanel, opacity: opacidad } : undefined;
 
@@ -57,42 +54,21 @@ export function Hero() {
 
       <div
         ref={seccionRef}
-        className={[
-          "relative isolate w-full",
-          // Deja hueco al header fijo MÁS un respiro propio, para que el badge
-          // no lo roce ni cuando el contenido cabe de sobra.
-          "pt-[calc(var(--header-h)+1.5rem)] md:pt-[calc(var(--header-h)+2.5rem)]",
-          // `min-h` (no `h`) desde 360px: a 320px el hero mide lo que pida el
-          // contenido antes que apretarlo.
-          "xs:min-h-[calc(100dvh-var(--header-h))]",
-          // Centrado que no desborda por arriba: ver `.yi-centrado-seguro`.
-          "flex yi-centrado-seguro",
-          "pb-8 xs:pb-12 md:pb-16",
-        ].join(" ")}
+        className={styles.portada}
       >
-        {/* --- Fondo decorativo --- */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          {/* Halo verde arriba a la izquierda y azul abajo a la derecha. En
-              tema claro van mucho más tenues: sobre papel, el mismo valor se
-              lee como una mancha sucia. */}
-          <div className="absolute inset-0 bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(46_196_134/0.10),transparent_60%)] dark:bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(46_196_134/0.18),transparent_60%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(55rem_38rem_at_92%_100%,rgb(27_73_101/0.08),transparent_62%)] dark:bg-[radial-gradient(55rem_38rem_at_92%_100%,rgb(27_73_101/0.30),transparent_62%)]" />
-          <div className="yi-grano absolute inset-0 opacity-[0.035] dark:opacity-[0.05]" />
-        </div>
-
         {/* --- Contenido --- */}
         <Container className="relative z-10">
-          <div className="flex flex-col items-start gap-10 min-[860px]:flex-row min-[860px]:items-center min-[860px]:gap-8 lg:gap-12">
-            {/* Columna de copy (~52%) */}
+          <div className={styles.columnas}>
+            {/* Columna de copy */}
             <motion.div
               style={estiloCopy}
-              className="w-full min-w-0 min-[860px]:basis-[52%]"
+              className="min-w-0"
             >
               {/* 1 · Badge */}
               <motion.p
                 {...subir(0)}
                 data-yi-anim
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-yi-verde/25 bg-yi-verde/10 px-3 py-1.5 text-label font-semibold text-yi-azul dark:border-yi-verde/30 dark:text-yi-oscuro-texto"
+                className={styles.disponible}
               >
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="yi-aro-pulso absolute inset-0 rounded-full bg-yi-verde" />
@@ -106,7 +82,7 @@ export function Hero() {
                 va completo en el HTML servido y solo lo revela una animación
                 CSS de `translate`. Ver el bloque "Hero" de globals.css.
               */}
-              <h1 className="text-h1 hyphens-auto break-words text-yi-azul min-[860px]:text-display dark:text-yi-oscuro-titulo">
+              <h1 className={styles.titulo}>
                 <span className="yi-mascara">
                   <span className="yi-linea" style={{ animationDelay: "0.1s" }}>
                     {site.hero.titulo[0]}
@@ -114,8 +90,8 @@ export function Hero() {
                 </span>
                 <span className="yi-mascara">
                   <span
-                    className="yi-linea block text-yi-gris dark:text-yi-oscuro-secundario"
-                    style={{ animationDelay: "0.22s" }}
+                    className="yi-linea block text-[#087e60] dark:text-yi-verde"
+                    style={{ animationDelay: "0.16s" }}
                   >
                     {site.hero.titulo[1]}
                   </span>
@@ -124,63 +100,58 @@ export function Hero() {
 
               {/* 4 · Subtítulo */}
               <motion.p
-                {...subir(0.38)}
+                {...subir(0.22)}
                 data-yi-anim
-                className="mt-5 max-w-[46ch] text-lead text-yi-gris dark:text-yi-oscuro-parrafo"
+                className="mt-6 max-w-[43ch] text-lead text-yi-gris dark:text-yi-oscuro-parrafo"
               >
                 {site.hero.subtitulo}
               </motion.p>
 
-              {/* 5 · CTAs. Apilados y a ancho completo hasta 420px. */}
-              <div className="mt-8 flex w-full flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
+              <div className={styles.acciones}>
                 {site.hero.ctas.map((cta, i) => (
                   <motion.div
                     key={cta.href}
-                    {...subir(0.48 + i * 0.08)}
+                    {...subir(0.3 + i * 0.06)}
                     data-yi-anim
-                    className="w-full min-[420px]:w-auto"
+                    className="w-full min-[460px]:w-auto"
                   >
                     <MagneticButton
                       href={cta.href}
                       variante={cta.variante}
-                      tamano="lg"
-                      claseEnvoltorio="w-full min-[420px]:w-auto"
-                      className="w-full min-[420px]:w-auto"
+                      tamano="md"
+                      claseEnvoltorio="w-full min-[460px]:w-auto"
+                      className="w-full min-[460px]:w-auto"
                       onClick={() =>
                         track("cta_click", { location: "hero", label: cta.evento })
                       }
                     >
                       {cta.label}
+                      {i === 0 && (
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M3 12h17m-7-7 7 7-7 7" />
+                        </svg>
+                      )}
                     </MagneticButton>
                   </motion.div>
                 ))}
               </div>
             </motion.div>
 
-            {/* Columna del visual (~48%) */}
-            {/* En una sola columna el panel se topa a 560px y se centra: a
-                820px estirado a todo el ancho las filas quedaban con un hueco
-                enorme entre el nombre y la cantidad, y dejaba de leerse como
-                un panel para parecer una barra. */}
             <motion.div
               style={estiloPanel}
-              className="mx-auto w-full min-w-0 max-w-[560px] min-[860px]:mx-0 min-[860px]:max-w-none min-[860px]:basis-[48%]"
+              className="mx-auto w-full min-w-0 max-w-[640px]"
             >
               <HeroDashboard />
             </motion.div>
           </div>
         </Container>
 
-        {/* --- Indicador de scroll --- */}
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: opacidadIndicador }}
-          className="pointer-events-none absolute inset-x-0 bottom-5 z-10 hidden justify-center [@media(min-width:860px)_and_(min-height:700px)]:flex"
-        >
-          <span className="relative block h-10 w-px overflow-hidden bg-gradient-to-b from-transparent via-yi-gris/40 to-transparent dark:via-yi-oscuro-secundario/40">
-            <span className="yi-scroll-punto absolute left-1/2 top-2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-yi-verde" />
-          </span>
-        </motion.div>
+        <a href="#nosotros" className={styles.explorar} aria-label="Conoce a YiSoft">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v16m-7-7 7 7 7-7" />
+          </svg>
+        </a>
       </div>
     </MotionConfig>
   );

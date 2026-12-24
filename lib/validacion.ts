@@ -79,7 +79,7 @@ export const esquemaContacto = z.object({
       z.trim(),
       z.minLength(
         10,
-        "Cuéntanos un poco más: con diez caracteres no alcanza para entenderte.",
+        "Cuéntanos un poco más. Escribe al menos 10 caracteres.",
       ),
       z.maxLength(2000, "El mensaje no puede pasar de 2000 caracteres."),
     ),

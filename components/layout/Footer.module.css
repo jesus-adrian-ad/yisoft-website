@@ -1,0 +1,192 @@
+.pie {
+  --acento: #63e4b1;
+  --linea: #c9e6f227;
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(3rem, 5vw, 5.5rem) calc(1.25rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linea);
+  background: radial-gradient(ellipse 45% 95% at 0 0, #16887640, transparent), #102e42;
+  color: #c7d9e3;
+  font-size: clamp(.93rem, 1.08vw, 1.06rem);
+  line-height: 1.5;
+}
+:global(.dark) .pie { background-color: #0c1e2b; }
+.pie::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  background: radial-gradient(#63e4b12e 1px,transparent 1.2px) 0 0 / 19px 19px;
+  mask-image: radial-gradient(ellipse 35% 85% at left top, #000, transparent);
+}
+.columnas {
+  display: grid;
+  grid-template-columns: 1.35fr .72fr 1fr minmax(23.5rem,1.8fr);
+  gap: clamp(1.5rem,3vw,4rem);
+  align-items: start;
+}
+.columnas > * { min-width: 0; }
+.marca a { display: inline-block; }
+.marca p {
+  max-width: 21ch;
+  margin: 1.1rem 0 1.6rem;
+  color: #f5fafb;
+  font: 700 clamp(1.12rem, 1.4vw, 1.4rem)/1.3 var(--font-display);
+  letter-spacing: -.025em;
+}
+.ubicacion, .titulo, .navegacion a, .correo, .whatsapp, .cta, .inicio, .privacidad summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.ubicacion { color: white; font-weight: 600; gap: .45rem; }
+.ubicacion svg, .navegacion svg, .whatsapp svg, .inicio svg { color: var(--acento); flex: none; }
+.marca small, .contacto small { display: block; color: #b6cdd9; margin-top: .45rem; font-size: .84rem; }
+.titulo {
+  color: var(--acento);
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  margin: .55rem 0 1rem;
+}
+.titulo::before { content: ""; width: 1.4rem; height: 2px; background: #2ec486; }
+.navegacion a, .inicio, .correo a, .whatsapp, .cta, .privacidad summary {
+  min-height: 44px;
+  transition: color .2s, background .2s, transform .2s;
+}
+.navegacion a { width: fit-content; }
+.navegacion svg { width: 18px; height: 18px; }
+.contacto {
+  padding: 1.25rem;
+  background: #cbe5ef0a;
+  border: 1px solid var(--linea);
+  border-radius: 1.3rem;
+}
+.contacto .titulo { margin-top: 0; margin-bottom: .65rem; }
+.correo { position: relative; justify-content: space-between; gap: .3rem; }
+.correo a {
+  font-size: .89rem;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: white;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .28rem;
+  text-decoration-color: #63e4b1a6;
+}
+.correo button {
+  cursor: pointer;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: .75rem;
+  color: var(--acento);
+  transition: background .2s;
+}
+.correo [role="status"] {
+  position: absolute;
+  bottom: calc(100% + .35rem);
+  right: 0;
+  background: #daf9ef;
+  color: #124737;
+  border-radius: .6rem;
+  font-size: .82rem;
+  font-weight: 600;
+  box-shadow: 0 4px 18px #0003;
+}
+.correo [role="status"]:not(:empty) { padding: .45rem .7rem; }
+.whatsapp { margin: .45rem 0 1rem; gap: .55rem; font-size: .9rem; }
+.whatsapp b { display: inline-block; color: white; margin-left: .3rem; white-space: nowrap; }
+.whatsapp svg:first-child { width: 19px; }
+.whatsapp svg:last-child { margin-left: auto; margin-right: .8rem; transform: rotate(-45deg); }
+.cta {
+  justify-content: center;
+  background: #2ec486;
+  color: #082e2b;
+  font-weight: 700;
+  border-radius: .8rem;
+  min-height: 48px;
+}
+.contacto small { font-size: .79rem; margin-top: .8rem; text-align: center; }
+.base {
+  border-top: 1px solid var(--linea);
+  margin-top: clamp(2rem, 3.5vw, 4rem);
+  padding-top: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr minmax(12rem, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  font-size: .84rem;
+  color: #b6cdd9;
+}
+.base > p { padding-block: .75rem; }
+.privacidad summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-right: .25rem;
+  list-style: none;
+  margin-inline: auto;
+}
+.privacidad summary::-webkit-details-marker { display: none; }
+.privacidad summary::after {
+  content: "";
+  width: .48rem;
+  height: .48rem;
+  border-right: 1.5px solid var(--acento);
+  border-bottom: 1.5px solid var(--acento);
+  transform: rotate(45deg) translateY(-2px);
+}
+.privacidad[open] summary::after { transform: rotate(225deg); }
+.privacidad p { padding: .5rem 1rem; }
+.inicio {
+  font-size: .9rem;
+  font-weight: 600;
+  color: white;
+  border: 1px solid var(--linea);
+  border-radius: .8rem;
+  padding-inline: 1rem;
+}
+.inicio svg { transform: rotate(-90deg); }
+@media (hover: hover) {
+  .navegacion a:hover, .correo a:hover, .whatsapp:hover, .privacidad summary:hover { color: var(--acento); }
+  .navegacion a:hover { transform: translateX(4px); }
+  .cta:hover { background: #53dfab; }
+  .inicio:hover, .correo button:hover { background: #63e4b119; }
+}
+@media (scripting: none) { .correo button { display: none; } }
+@media (min-width: 761px) and (max-width: 830px) {
+  .contacto { padding-inline: .85rem; }
+  .correo a { font-size: .84rem; }
+}
+@media (max-width: 1050px) {
+  .columnas { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 2rem 1rem; }
+  .marca { grid-column: span 2; }
+  .contacto { grid-row: 1; grid-column: 3 / 5; }
+  .navegacion { grid-column: span 2; }
+  .navegacion ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+}
+@media (max-width: 760px) {
+  .columnas { grid-template-columns: .85fr 1.15fr; }
+  .navegacion { grid-column: span 1; }
+  .navegacion ul { grid-template-columns: 1fr; }
+  .contacto { grid-column: 1 / -1; grid-row: auto; }
+  .base { grid-template-columns: 1fr auto; gap: .75rem .35rem; }
+  .base > p { grid-column: 1 / -1; grid-row: 2; }
+  .privacidad summary { margin: 0; }
+  .privacidad p { padding: .5rem 0; }
+  .privacidad[open] { grid-column: 1 / -1; }
+  .inicio { justify-self: end; padding-inline: .7rem; }
+}
+@media (max-width: 400px) {
+  .contacto { padding: .95rem; }
+  .titulo { font-size: .73rem; gap: .45rem; }
+  .titulo::before { width: 1rem; }
+  .navegacion a { font-size: .87rem; gap: .4rem; }
+  .correo a { font-size: .84rem; }
+  .inicio { font-size: .82rem; }
+}
